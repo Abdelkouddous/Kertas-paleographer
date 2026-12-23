@@ -110,7 +110,7 @@ Traditional terminal interface for advanced users.
 streamlit run app.py
 ```
 
-See [UI_GUIDE.md](UI_GUIDE.md) for complete documentation.
+See [QUICK_START.md](QUICK_START.md) for a walkthrough.
 
 ### Command Line Interface 💻
 
@@ -170,11 +170,11 @@ Optional Grid Search for optimal parameters:
 pythonML/
 ├── app.py                            # 🎨 Web UI (Streamlit)
 ├── main.py                           # 💻 Command-line interface
-├── test_app.py                       # 🧪 Testing
+├── evaluate_unseen.py                # 📊 Accuracy on unseen test samples
+├── tests/                            # 🧪 Tests and testing guide
 ├── requirements.txt                  # Python dependencies
 ├── README.md                         # This file
 ├── SETUP.md                          # Setup guide
-├── TESTING_GUIDE.md                  # Testing guide
 ├── .gitignore                        # Git ignore file
 
 
@@ -259,33 +259,29 @@ Handles loading and validation of training/testing datasets.
 
 Runs all models and generates comparison reports.
 
-## 📊 Sample Output
+## 📊 Results
 
+Each sample belongs to one of 14 classes. The published feature files hold 1,439 training samples and 664 test samples.
+
+**Many test samples are exact copies of training samples**, so the full test set overstates how well a model handles new manuscripts. The "unseen" columns count only test samples with no exact copy in the training set.
+
+| Model | ChainCode, full (664) | ChainCode, unseen (136) | Polygon, full (664) | Polygon, unseen (548) |
+|---|---|---|---|---|
+| **Random Forest** | 90.4% | **89.3%** | 84.2% | **81.4%** |
+| AdaBoost | 89.6% | 87.1% | 82.7% | 79.5% |
+| Gradient Boosting | 89.9% | 83.8% | 82.1% | 78.6% |
+| SVM | 68.2% | 54.4% | 75.8% | 71.0% |
+
+Always guessing the most common class would score 31.6% (ChainCode) and 33.9% (Polygon) on the unseen samples.
+
+These are the default settings, without Grid Search. Random Forest and AdaBoost are averages of 5 runs; Gradient Boosting is a single run. Results vary slightly with the scikit-learn version. To reproduce them:
+
+```bash
+python evaluate_unseen.py                          # SVM, Random Forest, AdaBoost
+python evaluate_unseen.py --models gb --seeds 1    # Gradient Boosting (slower)
 ```
-================================================================
-MODEL COMPARISON - CHAINCODE FEATURES
-================================================================
 
-✓ Data loaded successfully
-  Training samples: 1000, Features: 50
-  Testing samples: 200, Features: 50
-
-Training SVM Model...
-✓ SVM training completed
-Model Accuracy: 0.9234 (92.34%)
-
-SUMMARY
-================================================================
-Model                     Accuracy        Percentage
--------------------------------------------------------
-SVM                      0.9234          92.34%
-Random Forest            0.9012          90.12%
-Gradient Boosting        0.8956          89.56%
-AdaBoost                 0.8734          87.34%
-
-🏆 Best Model: SVM with 92.34% accuracy
-================================================================
-```
+`main.py` and the web UI report accuracy on the full test set, so expect their numbers to be closer to the "full" columns.
 
 ## 🛠️ Customization
 
@@ -376,7 +372,7 @@ docker-compose down
 - 📚 **[DOCKER.md](DOCKER.md)** - Complete Docker deployment guide
 - 🚀 **[GETTING_STARTED_DOCKER.md](GETTING_STARTED_DOCKER.md)** - Docker quick start guide
 - 🎯 **[QUICK_START.md](QUICK_START.md)** - Application quick start guide
-- 🧪 **[TESTING_GUIDE.md](TESTING_GUIDE.md)** - Testing guide
+- 🧪 **[TESTING_GUIDE.md](tests/TESTING_GUIDE.md)** - Testing guide
 
 ### Cloud Deployment
 
@@ -414,7 +410,7 @@ See [DOCKER.md](DOCKER.md) for detailed cloud deployment instructions.
 
 **Issue: FileNotFoundError**
 
-- Solution: Update `BASE_DATA_PATH` in the `Config` class
+- Solution: Check that `KERTASpaleographer/` sits next to `main.py`, or update `DATA_DIR` in the `Config` class
 
 **Issue: Low accuracy**
 
@@ -442,6 +438,7 @@ See [DOCKER.md](DOCKER.md) for detailed cloud deployment instructions.
 Kertas-paleographer/
 ├── app.py                  # 🎨 Streamlit Web UI
 ├── main.py                 # 💻 Command-line interface
+├── evaluate_unseen.py      # 📊 Accuracy on unseen test samples
 ├── requirements.txt        # Python dependencies
 ├── Dockerfile              # 🐳 Docker build instructions
 ├── docker-compose.yml      # 🎼 Multi-container orchestration
@@ -454,7 +451,7 @@ Kertas-paleographer/
 ├── DOCKER_SETUP_COMPLETE.md  # Docker setup summary
 ├── QUICK_START.md          # Application quick start guide
 ├── SETUP.md                # Setup instructions
-├── TESTING_GUIDE.md        # Testing guide
+├── tests/                  # Tests and testing guide
 └── KERTASpaleographer/     # Data and MATLAB scripts
 ```
 

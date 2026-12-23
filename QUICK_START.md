@@ -163,7 +163,7 @@ If not, just open that URL manually.
 ├───────────────────────────────┤
 │  Progress: ████████ 100%      │
 ├───────────────────────────────┤
-│  Accuracy: 92.34%             │
+│  Accuracy: 90.40%             │
 ├───────────────────────────────┤
 │  📈 Confusion Matrix          │
 │  📋 Classification Report     │
@@ -225,7 +225,7 @@ streamlit run app.py
 1. Open app: ./launch_ui.sh
 2. Select: Single Model + Random Forest + ChainCode
 3. Click: Train Model (Grid Search OFF)
-4. Result: ~92% accuracy in 15 seconds
+4. Read the accuracy (see Results in README.md for what to expect)
 ```
 
 ### Example 2: Best Performance
@@ -235,7 +235,7 @@ streamlit run app.py
 2. Select: Single Model + SVM + ChainCode
 3. Enable: Grid Search
 4. Click: Train Model
-5. Result: ~95% accuracy in 3 minutes
+5. Compare the accuracy with the run without Grid Search
 ```
 
 ### Example 3: Full Comparison
