@@ -444,7 +444,10 @@ def main():
                                 return ''
                         
                         # Style per-class metrics with color coding
-                        styled_class = class_metrics.style.applymap(
+                        # Styler.applymap was renamed to map in pandas 2.1 and removed in 3.0.
+                        styler = class_metrics.style
+                        style_cells = getattr(styler, "map", None) or styler.applymap
+                        styled_class = style_cells(
                             highlight_performance, 
                             subset=['precision', 'recall', 'f1-score']
                         ).set_properties(**{
@@ -493,7 +496,7 @@ def main():
                             st.metric(
                                 label="🎯 Overall Accuracy",
                                 value=f"{accuracy_val:.1%}",
-                                delta=f"{(accuracy_val - 0.5):.1%} vs random"
+                                delta=f"{(accuracy_val - 1 / len(Config.CLASS_NAMES)):.1%} vs random"
                             )
                         
                         with overall_cols[1]:
@@ -981,14 +984,20 @@ def main():
         """)
         
         # Expected Performance
-        with st.expander("📊 Expected Performance Ranges"):
+        with st.expander("📊 Measured Performance (default settings)"):
             perf_data = {
                 'Model': ['SVM', 'Random Forest', 'Gradient Boosting', 'AdaBoost'],
-                'ChainCode (%)': ['90-95', '88-92', '89-93', '85-90'],
-                'Polygon (%)': ['85-90', '83-88', '84-89', '80-86'],
-                'Training Time': ['2-5 min', '1-3 min', '3-7 min', '1-2 min']
+                'ChainCode, full test set (%)': ['68.2', '90.4', '89.9', '89.6'],
+                'ChainCode, unseen (%)': ['54.4', '89.3', '83.8', '87.1'],
+                'Polygon, full test set (%)': ['75.8', '84.2', '82.1', '82.7'],
+                'Polygon, unseen (%)': ['71.0', '81.4', '78.6', '79.5']
             }
             st.table(pd.DataFrame(perf_data))
+            st.caption(
+                "Many test samples are exact copies of training samples. "
+                "'Unseen' counts only those that are not. This app reports "
+                "accuracy on the full test set. Reproduce with evaluate_unseen.py."
+            )
         
         st.markdown("---")
         
@@ -1118,7 +1127,7 @@ def main():
         with doc_col3:
             st.markdown("""
             **Advanced:**
-            - 🧪 Testing Guide in TESTING_GUIDE.md
+            - 🧪 Testing Guide in tests/TESTING_GUIDE.md
             """)
         
         st.markdown("---")
@@ -1179,7 +1188,8 @@ def main():
         - ⚡ Disable Grid Search = 10-30 seconds per model
         - 🐢 Enable Grid Search = 1-5 minutes per model
         - 🎯 Random Forest is usually fastest
-        - 🔍 SVM often gives best accuracy
+        - 🔍 Random Forest is most accurate with default settings
+        - 🎛️ SVM needs Grid Search to perform well
         
         **Troubleshooting:**
         - 🔄 Refresh page if app becomes unresponsive
@@ -1220,7 +1230,11 @@ def main():
         
         with st.expander("Q: How accurate are the models?"):
             st.markdown("""
-            Model accuracy typically ranges from 85-95% depending on:
+            With default settings, Random Forest scores about 90% on ChainCode and
+            84% on Polygon. Counting only test samples that are not copies of
+            training samples, it scores about 89% and 81%.
+            
+            Accuracy depends on:
             - Feature type used (ChainCode vs Polygon)
             - Model selected
             - Whether Grid Search is enabled
@@ -1249,7 +1263,8 @@ def main():
         with st.expander("Q: Which model should I choose?"):
             st.markdown("""
             **Quick recommendation:**
-            - **Best Accuracy**: SVM with Grid Search
+            - **Best on ChainCode**: Random Forest
+            - **Best on Polygon**: SVM with Grid Search
             - **Fastest**: Random Forest without Grid Search
             - **Balanced**: Gradient Boosting with Grid Search
             - **Ensemble**: Try "Compare All" to decide

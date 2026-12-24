@@ -274,14 +274,24 @@ Each sample belongs to one of 14 classes. The published feature files hold 1,439
 
 Always guessing the most common class would score 31.6% (ChainCode) and 33.9% (Polygon) on the unseen samples.
 
-These are the default settings, without Grid Search. Random Forest and AdaBoost are averages of 5 runs; Gradient Boosting is a single run. Results vary slightly with the scikit-learn version. To reproduce them:
+With Grid Search, SVM improves the most and becomes the best model on Polygon:
+
+| Model with Grid Search | ChainCode, full | ChainCode, unseen | Polygon, full | Polygon, unseen |
+|---|---|---|---|---|
+| Random Forest | 90.7% | **89.7%** | 84.5% | 81.6% |
+| SVM | 81.5% | 71.3% | 86.7% | **84.3%** |
+
+**Limits of these numbers:** exact copies are not the only possible overlap. Three-fold cross-validation of Random Forest on distinct training samples gives only about 67% (ChainCode) and 71% (Polygon). Some of the gap may come from training on fewer samples, and some from test images that closely resemble training images. Treat the unseen scores as an upper estimate for new manuscripts.
+
+The first table uses the default settings, without Grid Search. Random Forest and AdaBoost are averages of 5 runs; Gradient Boosting is a single run. Results vary slightly with the scikit-learn version. To reproduce them:
 
 ```bash
 python evaluate_unseen.py                          # SVM, Random Forest, AdaBoost
 python evaluate_unseen.py --models gb --seeds 1    # Gradient Boosting (slower)
+python evaluate_unseen.py --grid-search            # SVM and Random Forest, tuned
 ```
 
-`main.py` and the web UI report accuracy on the full test set, so expect their numbers to be closer to the "full" columns.
+`main.py` and the web UI report accuracy on the full test set, so expect their numbers to be closer to the "full" columns. They also read the first row of each file as a header, so they show 1,438 training and 663 test samples.
 
 ## 🛠️ Customization
 
