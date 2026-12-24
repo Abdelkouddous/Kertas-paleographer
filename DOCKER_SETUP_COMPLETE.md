@@ -457,7 +457,7 @@ You've successfully:
 
 ```
 Production-ready machine learning classification system with Docker
-containerization, achieving 92%+ accuracy on paleographic analysis.
+containerization, for a classifier reaching 81-89% accuracy on unseen samples.
 Implemented multi-stage builds, CI/CD pipeline, and multi-cloud
 deployment strategy.
 ```
